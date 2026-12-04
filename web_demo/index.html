@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Monitor simulated CAN traffic and explore intrusion detection alerts.">
+    <title>AutoShield · CAN Bus Dashboard</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="shield" viewBox="0 0 24 24"><path d="m12 22 1.5-.9A13 13 0 0 0 20 10V5l-8-3-8 3v5a13 13 0 0 0 6.5 11.1L12 22Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+        <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+        <symbol id="nodes" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></symbol>
+        <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+        <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></symbol>
+        <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-7 4 14 3-7h5"/></symbol>
+        <symbol id="alert" viewBox="0 0 24 24"><path d="M10.3 4.8 2.8 18a1.5 1.5 0 0 0 1.3 2.2h15.8a1.5 1.5 0 0 0 1.3-2.2L13.7 4.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3h.01"/></symbol>
+        <symbol id="gauge" viewBox="0 0 24 24"><path d="M4.5 18a8.5 8.5 0 1 1 15 0H4.5Zm7.5-3 3-3.5"/></symbol>
+        <symbol id="play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7V5Z"/></symbol>
+        <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="3" width="12" height="13" rx="2"/><path d="M15 19v.5A1.5 1.5 0 0 1 13.5 21h-8A1.5 1.5 0 0 1 4 19.5v-10A1.5 1.5 0 0 1 5.5 8H6"/></symbol>
+    </svg>
+    <a class="skip" href="#dashboard">Skip to dashboard</a>
+    <header class="topbar">
+        <div class="shell topbar-inner">
+            <a class="brand" href="#dashboard">
+                <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></span>
+                <span>AutoShield <small>CAN IDS</small></span>
+            </a>
+            <nav aria-label="Main navigation">
+                <a class="nav-dashboard" href="#vehicle">Network</a>
+                <a href="#detection">Detection</a>
+                <a href="#tara">TARA</a>
+                <a href="#incidents">Incidents</a>
+                <a href="#updates">Updates</a>
+            </nav>
+            <span class="local-status"><i></i> Local simulator</span>
+        </div>
+    </header>
+
+    <main class="shell" id="dashboard">
+        <header class="page-heading">
+            <div>
+                <h1>CAN Bus Monitor</h1>
+                <p>Vehicle traffic, incident review, and signed software updates in one local simulator.</p>
+            </div>
+            <button class="report" id="copy" type="button"><svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg><span id="copy-label">Copy traffic report</span></button>
+        </header>
+        <div class="run-info">
+            <div class="run-state">
+                <span id="data-mode" class="mode"><i></i><span>Ready</span></span>
+                <p id="status" role="status">Connecting to the local simulator…</p>
+            </div>
+        </div>
+        <p class="error" id="error" role="alert" hidden></p>
+
+        <section class="dashboard-section" id="vehicle" aria-labelledby="vehicle-title">
+            <h2 id="vehicle-title">Vehicle Network</h2>
+            <div class="metrics" aria-label="Bus metrics">
+                <article class="metric"><div><span>Uptime</span><svg class="icon" aria-hidden="true"><use href="#clock"/></svg></div><strong id="uptime">—</strong></article>
+                <article class="metric"><div><span>Observed frames</span><svg class="icon" aria-hidden="true"><use href="#layers"/></svg></div><strong id="frames">—</strong></article>
+                <article class="metric"><div><span>IDS alerts</span><svg class="icon" aria-hidden="true"><use href="#alert"/></svg></div><strong id="alert-count">—</strong></article>
+                <article class="metric"><div><span>Bus rate</span><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg></div><strong><span id="rate">—</span> <small>fps</small></strong></article>
+                <article class="metric"><div><span>Scenario observations</span><svg class="icon" aria-hidden="true"><use href="#gauge"/></svg></div><strong id="fixture-count">—</strong></article>
+            </div>
+            <div class="monitor-grid">
+                <section class="panel" aria-labelledby="ecu-title">
+                    <div class="panel-heading"><h3 id="ecu-title">ECU activity</h3><svg class="icon" aria-hidden="true"><use href="#nodes"/></svg></div>
+                    <div class="table-wrap" tabindex="0" role="region" aria-label="ECU activity records">
+                        <table><thead><tr><th scope="col">CAN ID</th><th scope="col">Controller</th><th scope="col">Status</th><th scope="col">Frames</th><th scope="col">Version</th></tr></thead><tbody id="ecu-rows"></tbody></table>
+                    </div>
+                </section>
+                <section class="panel" aria-labelledby="traffic-title">
+                    <div class="panel-heading"><h3 id="traffic-title">Recent CAN observations</h3><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg></div>
+                    <div class="table-wrap" tabindex="0" role="region" aria-label="CAN observations">
+                        <table><thead><tr><th scope="col">Time or trace offset</th><th scope="col">CAN ID</th><th scope="col">Payload</th><th scope="col">Source</th></tr></thead><tbody id="traffic-rows"></tbody></table>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="dashboard-section" id="detection" aria-labelledby="detection-title">
+            <div class="section-heading">
+                <h2 id="detection-title">Intrusion Detection</h2>
+                <div class="actions filters" aria-label="Traffic scenarios">
+                    <button id="start" class="primary" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#play"/></svg>1 · Normal CAN traffic</button>
+                    <label>Anomaly category
+                        <select id="anomaly-category" disabled>
+                            <option value="rotate">Rotate through all four</option>
+                            <option value="replay">Replay</option>
+                            <option value="spoofing">Spoofing</option>
+                            <option value="flooding">Flooding</option>
+                            <option value="fuzzing">Fuzzing</option>
+                        </select>
+                    </label>
+                    <button id="anomaly" type="button" disabled>2 · Run anomaly</button>
+                </div>
+            </div>
+            <p class="section-note">Each anomaly run checks a saved example after normal traffic. Run a category again to see a different example.</p>
+            <p class="section-note" id="anomaly-readout" role="status" hidden></p>
+            <p class="error" id="traffic-error" role="alert" hidden></p>
+            <section class="panel alert-panel" aria-labelledby="feed-title">
+                <div class="panel-heading"><h3 id="feed-title">Live alert feed</h3><svg class="icon" aria-hidden="true"><use href="#alert"/></svg></div>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Alert records">
+                    <table><thead><tr><th scope="col">Time</th><th scope="col">Severity</th><th scope="col">Type</th><th scope="col">CAN ID</th><th scope="col">Reason</th></tr></thead><tbody id="feed"></tbody></table>
+                </div>
+            </section>
+            <div class="review-grid">
+                <section class="panel" aria-labelledby="summary-title">
+                    <div class="panel-heading"><h3 id="summary-title">Alert counts by type</h3><svg class="icon" aria-hidden="true"><use href="#layers"/></svg></div>
+                    <ul class="summary-rows" id="summary-rows"></ul>
+                </section>
+                <section class="panel" aria-labelledby="health-title">
+                    <div class="panel-heading"><h3 id="health-title">Detector status</h3><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></div>
+                    <dl class="detector"><div><dt>Rules</dt><dd id="rules-state">Waiting</dd></div><div><dt>Statistical baselines</dt><dd><span id="trained">—</span> / <span id="baseline-total">—</span></dd></div></dl>
+                    <progress id="baseline-progress" aria-label="Statistical baselines"></progress>
+                    <p class="detector-note">An alert indicates an observation needs review.</p>
+                </section>
+            </div>
+            <details class="panel guide" id="how-it-works">
+                <summary>Explore the four alert categories</summary>
+                <div class="scenario-controls" aria-label="Choose an alert category">
+                    <button type="button" data-example="replay" aria-pressed="true">Replay</button>
+                    <button type="button" data-example="fuzzing" aria-pressed="false">Fuzzing</button>
+                    <button type="button" data-example="spoofing" aria-pressed="false">Spoofing</button>
+                    <button type="button" data-example="flooding" aria-pressed="false">Flooding</button>
+                </div>
+                <div class="example-result" aria-live="polite">
+                    <p id="example-layer">Rule-based detector</p>
+                    <h3 id="example-title">Off-cadence repetition</h3>
+                    <p id="example-detail">Repeated payloads on their expected schedule are normal. The rule flags fast consecutive repeats for review.</p>
+                </div>
+            </details>
+        </section>
+
+        <section class="dashboard-section" id="tara" aria-labelledby="tara-title">
+            <div class="section-heading"><h2 id="tara-title">ISO/SAE 21434 — TARA</h2></div>
+            <section class="panel">
+                <div class="panel-heading"><div><h3>Threat analysis and risk assessment</h3><p>Initial and residual ratings use the project’s academic risk matrix.</p></div></div>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Threat and risk records">
+                    <table class="wide-table"><thead><tr><th scope="col">Asset</th><th scope="col">Threat</th><th scope="col">Risk</th><th scope="col">Cybersecurity goal</th><th scope="col">Mitigation and residual risk</th></tr></thead><tbody id="tara-rows"></tbody></table>
+                </div>
+                <p class="error panel-body" id="tara-error" role="alert" hidden></p>
+            </section>
+        </section>
+
+        <section class="dashboard-section" id="incidents" aria-labelledby="incident-title">
+            <div class="section-heading">
+                <h2 id="incident-title">UN R155 — Cybersecurity Monitoring</h2>
+                <a class="report" id="incident-export" href="/api/incidents/report">Export incidents</a>
+            </div>
+            <p class="section-note">Incident management is an educational demonstration of selected CSMS objectives. CSMS approval is outside this project’s scope.</p>
+            <section class="panel" aria-label="Incident management">
+                <form id="incident-filters" class="panel-body filters">
+                    <label>Status <select name="status"><option value="">All statuses</option><option>DETECTED</option><option>UNDER_REVIEW</option><option>MITIGATED</option><option>CLOSED</option></select></label>
+                    <label>Severity <select name="severity"><option value="">All severities</option><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select></label>
+                    <label>Category <select name="category"><option value="">All categories</option><option>REPLAY</option><option>FUZZING</option><option>SPOOFING</option><option>FLOODING</option></select></label>
+                </form>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Incident records">
+                    <table class="wide-table"><thead><tr><th scope="col">First observed</th><th scope="col">Affected virtual ECU</th><th scope="col">Category</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Observations</th><th scope="col">Record</th></tr></thead><tbody id="incident-rows"></tbody></table>
+                </div>
+                <div id="incident-detail" class="panel-body record-detail" hidden>
+                    <h3 id="incident-detail-title">Incident details</h3>
+                    <dl id="incident-fields" class="record-fields"></dl>
+                    <h4>Review history</h4>
+                    <ol id="incident-history" class="timeline"></ol>
+                    <form class="filters actions" id="incident-action">
+                        <label>Operator note <input id="incident-note" maxlength="300" placeholder="Optional"></label>
+                        <button type="submit" id="incident-next" class="primary"></button>
+                    </form>
+                </div>
+                <p class="error panel-body" id="incident-error" role="alert" hidden></p>
+            </section>
+        </section>
+
+        <section class="dashboard-section" id="updates" aria-labelledby="updates-title">
+            <div class="section-heading"><h2 id="updates-title">ISO 24089 / UN R156 — Secure Updates</h2></div>
+            <div class="updates-grid">
+                <section class="panel" aria-labelledby="engineering-title">
+                    <div class="panel-heading"><div><h3 id="engineering-title">ISO 24089 — Software Update Engineering</h3><p>Verify, authorize, install, and check a signed text image in a virtual ECU.</p></div></div>
+                    <form id="package-form" class="panel-body filters actions">
+                        <label>Target ECU <select id="package-ecu" required></select></label>
+                        <label>Scenario <select id="package-scenario"><option value="valid">3 · Valid software update</option><option value="corrupted">4 · Corrupted software package</option><option value="unauthorized">5 · Unauthorized software update</option><option value="interrupted">6 · Failed software installation</option></select></label>
+                        <button type="submit" id="package-create" class="primary" disabled>Create package</button>
+                    </form>
+                    <div class="panel-body filters" id="package-picker" hidden>
+                        <label>Package record <select id="package-list"></select></label>
+                    </div>
+                    <div id="package-detail" class="panel-body record-detail" hidden>
+                        <h4 id="package-title">Package checks</h4>
+                        <dl id="package-fields" class="record-fields"></dl>
+                        <div class="actions"><button id="package-next" class="primary" type="button"></button></div>
+                        <h4>Installation and recovery history</h4>
+                        <ol id="package-history" class="timeline"></ol>
+                    </div>
+                    <p class="error panel-body" id="update-error" role="alert" hidden></p>
+                    <p class="panel-body section-note" id="update-feedback" role="status" hidden></p>
+                </section>
+                <section class="panel" aria-labelledby="management-title">
+                    <div class="panel-heading">
+                        <div><h3 id="management-title">UN R156 — Software Update Management</h3><p>Educational SUMS recordkeeping for software inventory, authorization, version history, and recovery. SUMS approval is outside this project’s scope.</p></div>
+                        <a class="report" href="/api/updates/report">Export updates</a>
+                    </div>
+                    <div class="table-wrap" tabindex="0" role="region" aria-label="Software inventory records">
+                        <table><thead><tr><th scope="col">Controller</th><th scope="col">Validated</th><th scope="col">Installed</th><th scope="col">Available</th><th scope="col">Eligibility</th></tr></thead><tbody id="inventory-rows"></tbody></table>
+                    </div>
+                    <div class="panel-body" id="version-history"></div>
+                </section>
+            </div>
+        </section>
+        <noscript>Enable JavaScript to display and run the dashboard.</noscript>
+    </main>
+</body>
+</html>

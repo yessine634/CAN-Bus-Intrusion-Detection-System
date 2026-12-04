@@ -1,0 +1,282 @@
+{
+  "ids": {
+    "evaluation_unit": "one 2 s window following a 12 s normal warm-up",
+    "confusion": {
+      "tp": 4,
+      "fp": 0,
+      "tn": 8,
+      "fn": 1
+    },
+    "precision": 1.0,
+    "recall": 0.8,
+    "f1": 0.8888888888888888,
+    "false_positive_rate": 0.0,
+    "trace_latency_ms": {
+      "samples": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "median": 0.0,
+      "max": 0.0
+    },
+    "measured_detector_processing_to_alert_us": {
+      "samples": [
+        99.9,
+        53.0,
+        26.4,
+        22.5
+      ],
+      "median": 39.7,
+      "max": 99.9
+    },
+    "episodes": [
+      {
+        "case": "normal seed 0",
+        "expected_anomaly": false,
+        "flagged": false,
+        "alerts": 0,
+        "anomaly_onset_trace_s": null,
+        "first_alert_trace_s": null
+      },
+      {
+        "case": "normal seed 1",
+        "expected_anomaly": false,
+        "flagged": false,
+        "alerts": 0,
+        "anomaly_onset_trace_s": null,
+        "first_alert_trace_s": null
+      },
+      {
+        "case": "normal seed 2",
+        "expected_anomaly": false,
+        "flagged": false,
+        "alerts": 0,
+        "anomaly_onset_trace_s": null,
+        "first_alert_trace_s": null
+      },
+      {
+        "case": "normal seed 3",
+        "expected_anomaly": false,
+        "flagged": false,
+        "alerts": 0,
+        "anomaly_onset_trace_s": null,
+        "first_alert_trace_s": null
+      },
+      {
+        "case": "normal seed 4",
+        "expected_anomaly": false,
+        "flagged": false,
+        "alerts": 0,
+        "anomaly_onset_trace_s": null,
+        "first_alert_trace_s": null
+      },
+      {
+        "case": "normal seed 5",
+        "expected_anomaly": false,
+        "flagged": false,
+        "alerts": 0,
+        "anomaly_onset_trace_s": null,
+        "first_alert_trace_s": null
+      },
+      {
+        "case": "normal seed 6",
+        "expected_anomaly": false,
+        "flagged": false,
+        "alerts": 0,
+        "anomaly_onset_trace_s": null,
+        "first_alert_trace_s": null
+      },
+      {
+        "case": "normal seed 7",
+        "expected_anomaly": false,
+        "flagged": false,
+        "alerts": 0,
+        "anomaly_onset_trace_s": null,
+        "first_alert_trace_s": null
+      },
+      {
+        "case": "boundary payload",
+        "expected_anomaly": true,
+        "flagged": true,
+        "alerts": 3,
+        "anomaly_onset_trace_s": 12.5,
+        "first_alert_trace_s": 12.5
+      },
+      {
+        "case": "unexpected ID",
+        "expected_anomaly": true,
+        "flagged": true,
+        "alerts": 1,
+        "anomaly_onset_trace_s": 12.5,
+        "first_alert_trace_s": 12.5
+      },
+      {
+        "case": "short cadence",
+        "expected_anomaly": true,
+        "flagged": true,
+        "alerts": 1,
+        "anomaly_onset_trace_s": 12.501,
+        "first_alert_trace_s": 12.501
+      },
+      {
+        "case": "repeat burst",
+        "expected_anomaly": true,
+        "flagged": true,
+        "alerts": 3,
+        "anomaly_onset_trace_s": 12.525,
+        "first_alert_trace_s": 12.525
+      },
+      {
+        "case": "in-range replaced value",
+        "expected_anomaly": true,
+        "flagged": false,
+        "alerts": 0,
+        "anomaly_onset_trace_s": 12.5,
+        "first_alert_trace_s": null
+      }
+    ]
+  },
+  "updates": {
+    "valid_update_success": [
+      5,
+      5
+    ],
+    "all_installation_success": [
+      5,
+      7
+    ],
+    "invalid_package_rejection": [
+      4,
+      4
+    ],
+    "recovery_success": [
+      2,
+      2
+    ],
+    "attempts": [
+      {
+        "case": "valid",
+        "target": "0x0C0",
+        "expected": "SUCCESS",
+        "observed": "SUCCESS",
+        "before": "1.0.0",
+        "validated": "1.0.1",
+        "installed": "1.0.1",
+        "installed_attempted": true,
+        "post_installation_passed": true
+      },
+      {
+        "case": "valid",
+        "target": "0x1A0",
+        "expected": "SUCCESS",
+        "observed": "SUCCESS",
+        "before": "1.0.0",
+        "validated": "1.0.1",
+        "installed": "1.0.1",
+        "installed_attempted": true,
+        "post_installation_passed": true
+      },
+      {
+        "case": "valid",
+        "target": "0x2B0",
+        "expected": "SUCCESS",
+        "observed": "SUCCESS",
+        "before": "1.0.0",
+        "validated": "1.0.1",
+        "installed": "1.0.1",
+        "installed_attempted": true,
+        "post_installation_passed": true
+      },
+      {
+        "case": "valid",
+        "target": "0x1F0",
+        "expected": "SUCCESS",
+        "observed": "SUCCESS",
+        "before": "1.0.0",
+        "validated": "1.0.1",
+        "installed": "1.0.1",
+        "installed_attempted": true,
+        "post_installation_passed": true
+      },
+      {
+        "case": "valid",
+        "target": "0x4B0",
+        "expected": "SUCCESS",
+        "observed": "SUCCESS",
+        "before": "1.0.0",
+        "validated": "1.0.1",
+        "installed": "1.0.1",
+        "installed_attempted": true,
+        "post_installation_passed": true
+      },
+      {
+        "case": "corrupted",
+        "target": "0x0C0",
+        "expected": "REJECTED",
+        "observed": "REJECTED",
+        "before": "1.0.1",
+        "validated": "1.0.1",
+        "installed": "1.0.1",
+        "installed_attempted": false,
+        "post_installation_passed": false
+      },
+      {
+        "case": "invalid_signature",
+        "target": "0x0C0",
+        "expected": "REJECTED",
+        "observed": "REJECTED",
+        "before": "1.0.1",
+        "validated": "1.0.1",
+        "installed": "1.0.1",
+        "installed_attempted": false,
+        "post_installation_passed": false
+      },
+      {
+        "case": "unauthorized",
+        "target": "0x0C0",
+        "expected": "REJECTED",
+        "observed": "REJECTED",
+        "before": "1.0.1",
+        "validated": "1.0.1",
+        "installed": "1.0.1",
+        "installed_attempted": false,
+        "post_installation_passed": false
+      },
+      {
+        "case": "incompatible",
+        "target": "0x0C0",
+        "expected": "REJECTED",
+        "observed": "REJECTED",
+        "before": "1.0.1",
+        "validated": "1.0.1",
+        "installed": "1.0.1",
+        "installed_attempted": false,
+        "post_installation_passed": false
+      },
+      {
+        "case": "interrupted",
+        "target": "0x0C0",
+        "expected": "ROLLED_BACK",
+        "observed": "ROLLED_BACK",
+        "before": "1.0.1",
+        "validated": "1.0.1",
+        "installed": "1.0.1",
+        "installed_attempted": true,
+        "post_installation_passed": false
+      },
+      {
+        "case": "validation_failure",
+        "target": "0x0C0",
+        "expected": "ROLLED_BACK",
+        "observed": "ROLLED_BACK",
+        "before": "1.0.1",
+        "validated": "1.0.1",
+        "installed": "1.0.1",
+        "installed_attempted": true,
+        "post_installation_passed": false
+      }
+    ]
+  }
+}

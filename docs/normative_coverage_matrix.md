@@ -1,0 +1,12 @@
+# Normative coverage matrix
+
+The four rows map selected course objectives to local evidence. Coverage describes the exercise scope. It does not constitute an assessment of every requirement in any of these references.
+
+| Reference | Course objective | Implemented feature and source | Scenarios and evidence | Remaining scope |
+| --- | --- | --- | --- | --- |
+| [ISO/SAE 21434:2021](https://www.iso.org/standard/70918.html) | Define the item, assess risk, decide treatment, connect goals to validation. | [Item definition](item_definition.md), [TARA](TARA.csv), [traceability](requirements_traceability.csv), [IDS](../detector/ids_detector.py) | Scenarios 1–2, rule and statistical tests, independently labeled IDS windows. [Results](validation_report.md) | Simplified local risk criteria, no complete lifecycle assessment, real vehicle validation or authenticated CAN sender identity. |
+| [UN R155](https://unece.org/sites/default/files/2023-02/R155e%20%282%29.pdf) | Monitor, detect and respond to cybersecurity observations, retaining evidence. | [Incident store](../management/incidents.py), local dashboard status filters, ordered review history, JSON reports. | Scenario 2 and incident creation, transitions, persistence and export tests. [Results](validation_report.md) | Single-operator educational workflow, no approved CSMS, fleet process or production reporting. |
+| [ISO 24089:2023](https://www.iso.org/standard/77796.html) | Prepare and verify an update package, authorize and check conditions, validate installation and recover if needed. | [Signing and state machine](../management/updates.py), [text image template](../management/firmware_demo.txt). | Scenarios 3–6, signature, compatibility, stale version, precondition and recovery tests. [Results](validation_report.md) | Text-only ECU state, local package signer, no physical or remotely deployed update work. |
+| [UN R156](https://unece.org/sites/default/files/2024-03/R156e%20%282%29.pdf) | Keep a traceable software inventory, authorization and release history. | [Inventory, histories and exports](../management/updates.py), [API](../run_web_demo.py), [dashboard](../web_demo/index.html). | Scenarios 3–6 and inventory, persistence, rollback and export tests. [Results](validation_report.md) | Project-level demonstration, no approved SUMS, manufacturer processes or vehicle-type assessment. |
+
+[Validation evidence](validation_report.md) · [Known limitations](limitations.md)

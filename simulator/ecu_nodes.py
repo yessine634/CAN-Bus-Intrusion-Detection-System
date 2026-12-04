@@ -365,3 +365,8 @@ class TransmissionECU(BaseECU):
             lockup_raw,
             0x00, 0x00, 0x00
         )
+
+
+def make_vehicle_ecus():
+    """Instantiate the five controllers used by the software simulation."""
+    return (EngineECU(), BrakeECU(), SteeringECU(), TransmissionECU(), BodyControlECU())

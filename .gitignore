@@ -12,3 +12,8 @@ venv/
 
 .DS_Store
 Thumbs.db
+.venv/
+.tooling/
+.pytest_cache/
+data/
+.venv-win/

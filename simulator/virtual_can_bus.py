@@ -23,10 +23,7 @@ import threading
 import logging
 from typing import List, Optional, Callable
 from simulator.can_frame import CANFrame
-from simulator.ecu_nodes import (
-    BaseECU, EngineECU, BrakeECU,
-    SteeringECU, BodyControlECU, TransmissionECU
-)
+from simulator.ecu_nodes import BaseECU, make_vehicle_ecus
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +56,7 @@ class VirtualCANBus:
         self._ecus: List[BaseECU] = []
         self._ecu_threads: List[threading.Thread] = []
         self._running: bool = False
+        self._producers_done = threading.Event()
         self._lock = threading.Lock()
 
         # Statistics
@@ -127,7 +125,7 @@ class VirtualCANBus:
         Central dispatcher: pulls frames from queue, notifies all listeners.
         Simulates the CAN controller chip that every node's transceiver has.
         """
-        while self._running or not self._frame_queue.empty():
+        while not self._producers_done.is_set() or not self._frame_queue.empty():
             try:
                 frame = self._frame_queue.get(timeout=0.05)
                 self.total_frames += 1
@@ -154,6 +152,7 @@ class VirtualCANBus:
             logger.warning("Bus already running")
             return
 
+        self._producers_done.clear()
         self._running = True
         self._start_time = time.time()
 
@@ -182,9 +181,15 @@ class VirtualCANBus:
 
     def stop(self) -> None:
         """Gracefully stop the bus."""
+        if not self._running:
+            return
         self._running = False
-        for t in self._ecu_threads:
-            t.join(timeout=1.0)
+        for thread in self._ecu_threads:
+            thread.join()
+        self._ecu_threads.clear()
+        self._producers_done.set()
+        if threading.current_thread() is not self._dispatch_thread_obj:
+            self._dispatch_thread_obj.join()
         logger.info("CAN bus stopped")
 
     @property
@@ -226,12 +231,8 @@ def build_vehicle_network() -> VirtualCANBus:
     """
     bus = VirtualCANBus(bus_speed_kbps=500)
 
-    # Register all vehicle ECUs
-    bus.add_ecu(EngineECU())
-    bus.add_ecu(BrakeECU())
-    bus.add_ecu(SteeringECU())
-    bus.add_ecu(BodyControlECU())
-    bus.add_ecu(TransmissionECU())
+    for ecu in make_vehicle_ecus():
+        bus.add_ecu(ecu)
 
     logger.info(f"Vehicle network built: {len(bus._ecus)} ECUs registered")
     return bus

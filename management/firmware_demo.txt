@@ -1,0 +1,3 @@
+AutoShield virtual ECU image
+Model: {model}
+Version: {version}
